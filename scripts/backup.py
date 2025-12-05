@@ -158,6 +158,13 @@ def restic_env(target_name, target_config, target_secrets):
   }
   return restic_env
 
+def restic_extra_args():
+  args = []
+  retry_lock = os.getenv('RESTIC_RETRY_LOCK')
+  if retry_lock:
+    args += ['--retry-lock', retry_lock]
+  return args
+
 def run_backup(backup_label, target_name, target_config, target_secrets):
   passphrase = target_secrets.get('passphrase')
   if not passphrase:
@@ -172,15 +179,15 @@ def run_backup(backup_label, target_name, target_config, target_secrets):
   if not is_restic_repo(env):
     init_restic_repo(env)
 
-  subprocess.run(['/usr/bin/restic',
-                  '--verbose',
-                  'backup',
-                  '--ignore-inode',
-                  '/data/source'], env=env, check=True)
+  subprocess.run(['/usr/bin/restic', '--verbose']
+    + restic_extra_args()
+    + ['backup', '--ignore-inode', '/data/source'], env=env, check=True)
 
   forget_config = target_config.get('forget', '')
   if forget_config:
-      subprocess.run(['/usr/bin/restic', 'forget'] + forget_config.split(), env=env, check=True)
+      subprocess.run(['/usr/bin/restic']
+        + restic_extra_args()
+        + ['forget'] + forget_config.split(), env=env, check=True)
 
   print(f"Backup to {target_name} completed successfully.")
 
@@ -190,7 +197,9 @@ def run_check(target_name, target_config, target_secrets):
   if not is_restic_repo(env):
     raise ValueError(f"No restic repository found at {env['RESTIC_REPOSITORY']} for target {target_name}.")
 
-  subprocess.run(['/usr/bin/restic', 'check'], env=env, check=True)
+  subprocess.run(['/usr/bin/restic']
+    + restic_extra_args()
+    + ['check'], env=env, check=True)
 
   print(f"Repository check for {target_name} completed successfully.")
 
@@ -198,9 +207,9 @@ def run_prune(target_name, target_config, target_secrets):
   print(f"Starting restic prune for {target_name}...")
   env = restic_env(target_name, target_config, target_secrets)
 
-  subprocess.run(['/usr/bin/restic',
-                  'prune',
-                  '--verbose'], env=env, check=True)
+  subprocess.run(['/usr/bin/restic']
+    + restic_extra_args()
+    + ['prune', '--verbose'], env=env, check=True)
 
   print(f"Restic prune for {target_name} completed successfully.")
 
