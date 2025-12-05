@@ -179,7 +179,7 @@ def run_backup(backup_label, target_name, target_config, target_secrets):
   if not is_restic_repo(env):
     init_restic_repo(env)
 
-  subprocess.run(['/usr/bin/restic', '--verbose']
+  subprocess.run(['/usr/bin/restic']
     + restic_extra_args()
     + ['backup', '--ignore-inode', '/data/source'], env=env, check=True)
 
@@ -187,7 +187,7 @@ def run_backup(backup_label, target_name, target_config, target_secrets):
   if forget_config:
       subprocess.run(['/usr/bin/restic']
         + restic_extra_args()
-        + ['forget'] + forget_config.split(), env=env, check=True)
+        + ['forget', '-c'] + forget_config.split(), env=env, check=True)
 
   print(f"Backup to {target_name} completed successfully.")
 
@@ -209,7 +209,7 @@ def run_prune(target_name, target_config, target_secrets):
 
   subprocess.run(['/usr/bin/restic']
     + restic_extra_args()
-    + ['prune', '--verbose'], env=env, check=True)
+    + ['prune'], env=env, check=True)
 
   print(f"Restic prune for {target_name} completed successfully.")
 
