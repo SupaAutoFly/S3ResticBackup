@@ -106,10 +106,18 @@ Or, you can manually mount the source S3 bucket using TigrisFS:
 backup.py mount source
 ls /data/source
 ```
-and the target S3 bucket(s) using Restic:
+and the target repositories using Restic:
 ```shell
 backup.py mount target-first
 ls /data/target-first
+```
+This does not mount the S3 bucket but the Restic repository, so you can browse snapshots and manually restore files if needed.
+
+Or, you can run arbitrary Restic commands against a target repository:
+```shell
+backup.py restic first snapshots
+backup.py restic first ls latest
+backup.py restic first restore latest --target /data/restore
 ```
 
 ## fly.io

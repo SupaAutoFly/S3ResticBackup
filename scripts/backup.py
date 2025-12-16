@@ -254,6 +254,16 @@ def mount(name):
   env = restic_env(name, target_config, target_secrets)
   ResticMount(f"target-{name}", env).mount()
 
+def restic(args):
+  if len(args) < 1:
+    print("Usage: backup.py restic <target_name> <restic_args...>")
+    sys.exit(1)
+  target_name = args[0]
+  target_config = json.loads(os.getenv('TARGETS', '{}')).get(target_name, {})
+  target_secrets = json.loads(os.getenv('TARGET_SECRETS', '{}')).get(target_name, {})
+  env = restic_env(target_name, target_config, target_secrets)
+  subprocess.run(['/usr/bin/restic'] + args[1:], env=env, check=True)
+
 if __name__ == "__main__":
   try:
     if len(os.sys.argv) > 1:
@@ -271,6 +281,10 @@ if __name__ == "__main__":
 
       if subcommand == 'prune':
         run_prunes()
+        sys.exit(0)
+
+      if subcommand == 'restic':
+        restic(os.sys.argv[2:])
         sys.exit(0)
 
       print(f"Unknown subcommand: {subcommand}")
